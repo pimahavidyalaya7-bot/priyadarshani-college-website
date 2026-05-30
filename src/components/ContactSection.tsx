@@ -51,7 +51,6 @@ export default function ContactSection({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          access_key: '810bd770-aca0-4db6-900c-c890b82ad00c',
           subject: 'New Query from College Website',
           name: studentName,
           email: studentEmail,
