@@ -42,24 +42,38 @@ export default function ContactSection({
   };
 
   // Action: send contact form
-  const handleFormSubmit = (e: React.FormEvent) => {
+ const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentName.trim() || !studentEmail.trim() || !studentMessage.trim()) return;
 
-    onSendMessage({
-      name: studentName,
-      email: studentEmail,
-      message: studentMessage
-    });
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: '810bd770-aca0-4db6-900c-c890b82ad00c',
+          subject: 'New Query from College Website',
+          name: studentName,
+          email: studentEmail,
+          message: studentMessage,
+        }),
+      });
 
-    setFormFeedback('Thank you! Your message has been recorded and submitted to Priyadarshani Indira Mahavidyalaya administration.');
-    setStudentName('');
-    setStudentEmail('');
-    setStudentMessage('');
+      const json = await res.json();
 
-    setTimeout(() => {
-      setFormFeedback(null);
-    }, 6000);
+      if (json.success) {
+        onSendMessage({ name: studentName, email: studentEmail, message: studentMessage });
+        setFormFeedback('Thank you! Your message has been recorded and submitted to Priyadarshani Indira Mahavidyalaya administration.');
+        setStudentName('');
+        setStudentEmail('');
+        setStudentMessage('');
+        setTimeout(() => setFormFeedback(null), 6000);
+      } else {
+        setFormFeedback('Submission failed. Please try again.');
+      }
+    } catch {
+      setFormFeedback('Network error. Please check your connection and try again.');
+    }
   };
 
   return (
